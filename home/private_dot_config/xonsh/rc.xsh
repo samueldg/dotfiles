@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 from contextlib import contextmanager
 
@@ -42,33 +43,33 @@ def _fuck(args, stdin=None):
 
 @aliases.register("upall")
 def _upall(args, stdin=None):
-    if $(which chezmoi):
+    if shutil.which("chezmoi"):
         rich -p "Updating chezmoi" --panel "rounded" --panel-style "green"
         chezmoi update -v --no-pager
-    if $(which brew):
+    if shutil.which("brew"):
         rich -p "Updating Homebrew" --panel "rounded" --panel-style "green"
         brew update
         brew upgrade
-    if $(which gcloud):
+    if shutil.which("gcloud"):
         rich -p "Updating gcloud" --panel "rounded" --panel-style "green"
         gcloud components update --quiet
-    if $(which uv):
+    if shutil.which("uv"):
         rich -p "Updating uv" --panel "rounded" --panel-style "green"
         uv self update
         uv tool upgrade --all
         uv python upgrade
-    if $(which claude):
+    if shutil.which("claude"):
         rich -p "Updating Claude Code" --panel "rounded" --panel-style "green"
         claude update
-    if $(which codex):
+    if shutil.which("codex"):
         rich -p "Updating Codex CLI" --panel "rounded" --panel-style "green"
         # codex update prompts only when stdin is a TTY; detach it to run non-interactively
         with @.env.swap(CODEX_NON_INTERACTIVE="1"):
             codex update < /dev/null
-    if $(which bt):
+    if shutil.which("bt"):
         rich -p "Updating Braintrust CLI" --panel "rounded" --panel-style "green"
         bt update < /dev/null
-    if $(which amp):
+    if shutil.which("amp"):
         rich -p "Updating Amp CLI" --panel "rounded" --panel-style "green"
         amp update < /dev/null
 
@@ -92,5 +93,5 @@ def _llmd(args):
 def _rufff(args):
     ruff check . && ruff format --check .
 
-if $(which starship):
+if shutil.which("starship"):
     execx($(starship init xonsh))
