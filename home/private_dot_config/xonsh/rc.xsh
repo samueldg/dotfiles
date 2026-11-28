@@ -44,7 +44,7 @@ def _fuck(args, stdin=None):
 def _upall(args, stdin=None):
     if $(which chezmoi):
         rich -p "Updating chezmoi" --panel "rounded" --panel-style "green"
-        chezmoi update -v
+        chezmoi update -v --no-pager
     if $(which brew):
         rich -p "Updating Homebrew" --panel "rounded" --panel-style "green"
         brew update
