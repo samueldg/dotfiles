@@ -5,6 +5,9 @@ truncate_to_repo = false
 [docker_context]
 disabled = true
 
+[dotnet]
+disabled = true
+
 [gcloud]
 disabled = true
 
