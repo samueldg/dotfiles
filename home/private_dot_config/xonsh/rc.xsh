@@ -26,6 +26,11 @@ $XONSH_SHOW_TRACEBACK = False
 SCRIPTS_DIR = Path("~/dev/scripts").expanduser()
 
 
+def _which(cmd):
+    # $PATH is not mirrored to os.environ ($UPDATE_OS_ENVIRON is False), so
+    # shutil.which would miss directories added by source-bash.
+    return shutil.which(cmd, path=os.pathsep.join($PATH))
+
 
 @contextmanager
 def temp_fifo():
@@ -43,33 +48,33 @@ def _fuck(args, stdin=None):
 
 @aliases.register("upall")
 def _upall(args, stdin=None):
-    if shutil.which("chezmoi"):
+    if _which("chezmoi"):
         rich -p "Updating chezmoi" --panel "rounded" --panel-style "green"
         chezmoi update -v --no-pager
-    if shutil.which("brew"):
+    if _which("brew"):
         rich -p "Updating Homebrew" --panel "rounded" --panel-style "green"
         brew update
         brew upgrade
-    if shutil.which("gcloud"):
+    if _which("gcloud"):
         rich -p "Updating gcloud" --panel "rounded" --panel-style "green"
         gcloud components update --quiet
-    if shutil.which("uv"):
+    if _which("uv"):
         rich -p "Updating uv" --panel "rounded" --panel-style "green"
         uv self update
         uv tool upgrade --all
         uv python upgrade
-    if shutil.which("claude"):
+    if _which("claude"):
         rich -p "Updating Claude Code" --panel "rounded" --panel-style "green"
         claude update
-    if shutil.which("codex"):
+    if _which("codex"):
         rich -p "Updating Codex CLI" --panel "rounded" --panel-style "green"
         # codex update prompts only when stdin is a TTY; detach it to run non-interactively
         with @.env.swap(CODEX_NON_INTERACTIVE="1"):
             codex update < /dev/null
-    if shutil.which("bt"):
+    if _which("bt"):
         rich -p "Updating Braintrust CLI" --panel "rounded" --panel-style "green"
         bt update < /dev/null
-    if shutil.which("amp"):
+    if _which("amp"):
         rich -p "Updating Amp CLI" --panel "rounded" --panel-style "green"
         amp update < /dev/null
 
@@ -93,5 +98,5 @@ def _llmd(args):
 def _rufff(args):
     ruff check . && ruff format --check .
 
-if shutil.which("starship"):
+if _which("starship"):
     execx($(starship init xonsh))
