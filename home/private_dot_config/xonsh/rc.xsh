@@ -1,6 +1,8 @@
 import os
 import shutil
+import sys
 import tempfile
+import uuid
 from contextlib import contextmanager
 
 from xonsh.tools import chdir
@@ -97,6 +99,23 @@ def _llmd(args):
 @aliases.register("rufff")
 def _rufff(args):
     ruff check . && ruff format --check .
+
+
+# Identifies this shell to Claude Code's record-shell-session.sh hook, which
+# writes the latest session ID started here to ~/.cache/claude-shell-sessions.
+$CLAUDE_SHELL_ID = str(uuid.uuid4())
+
+
+@aliases.register("claude-last")
+def _claude_last(args):
+    """Resume the most recent Claude Code session started from this shell."""
+    record = Path.home() / ".cache" / "claude-shell-sessions" / $CLAUDE_SHELL_ID
+    if not record.exists():
+        print("No Claude session recorded in this shell", file=sys.stderr)
+        return 1
+    session_id, cwd = record.read_text().strip().split("\t", 1)
+    cd @(cwd)
+    claude --resume @(session_id) @(args)
 
 if _which("starship"):
     execx($(starship init xonsh))

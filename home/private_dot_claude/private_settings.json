@@ -97,6 +97,10 @@
           {
             "type": "command",
             "command": "/Users/samuel/.config/iterm2/cc-status"
+          },
+          {
+            "type": "command",
+            "command": "/Users/samuel/.claude/hooks/record-shell-session.sh"
           }
         ]
       }
