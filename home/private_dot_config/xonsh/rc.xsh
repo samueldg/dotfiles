@@ -54,7 +54,7 @@ def _upall(args, stdin=None):
     if _which("brew"):
         rich -p "Updating Homebrew" --panel "rounded" --panel-style "green"
         brew update
-        brew upgrade
+        brew upgrade --yes
     if _which("gcloud"):
         rich -p "Updating gcloud" --panel "rounded" --panel-style "green"
         gcloud components update --quiet
