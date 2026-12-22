@@ -18,16 +18,18 @@
 	aliases = config --get-regexp alias
 	amend = commit --amend
 	default-branch = "!git config get --local init.defaultbranch || case $(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) in origin/master) echo master;; *) echo main;; esac"
-	done = "!_CURRENT_BRANCH=$(git branch --show-current) _DEFAULT_BRANCH=$(git default-branch) && git switch $_DEFAULT_BRANCH && git poulpe && git branch -d $_CURRENT_BRANCH"
+	done = "!git switch $(git default-branch) && git poulpe && git branch -d @{-1}"
 	fixup = commit --amend --no-edit
 	git = !exec git
+	incoming = log --oneline ..@{upstream}
 	lease = push --force-with-lease
 	master2main = "!git branch -m master main && git fetch origin && git branch -u origin/main main && git remote set-head origin -a"
 	poulpe = pull --all --tags --prune
-	pushup = "!_CURRENT_BRANCH=$(git branch --show-current) && git push -u origin $_CURRENT_BRANCH"
-	rename = "!_CURRENT_BRANCH=$(git branch --show-current) && _EDIT_FILE=$(git rev-parse --git-dir)/BRANCH_EDITNAME && echo $_CURRENT_BRANCH > $_EDIT_FILE && $(git config get core.editor) $_EDIT_FILE && _NEW_BRANCH=$(cat $_EDIT_FILE) && rm $_EDIT_FILE && [ \"$_CURRENT_BRANCH\" != \"$_NEW_BRANCH\" ] && git branch -m $_CURRENT_BRANCH $_NEW_BRANCH || echo 'Branch name unchanged' >&2"
+	pushup = push -u origin HEAD
+	rename = "!_CURRENT_BRANCH=$(git branch --show-current) && _EDIT_FILE=$(git rev-parse --git-dir)/BRANCH_EDITNAME && echo $_CURRENT_BRANCH > $_EDIT_FILE && $(git config get core.editor) $_EDIT_FILE && _NEW_BRANCH=$(cat $_EDIT_FILE) && rm $_EDIT_FILE && [ \"$_CURRENT_BRANCH\" != \"$_NEW_BRANCH\" ] && git branch -m $_NEW_BRANCH || echo 'Branch name unchanged' >&2"
 	rmbranch = "!f() { for b in \"$@\"; do wt=$(git worktree list --porcelain | awk -v ref=\"refs/heads/$b\" '/^worktree /{p=substr($0,10)} $1==\"branch\" && $2==ref {print p}'); if [ -n \"$wt\" ]; then git worktree remove \"$wt\" || return 1; fi; git branch -d \"$b\" || return 1; done; }; f"
 	summary = log --format=tformat:'* %s (%h)%+n%w(0,4,4)%-b%n'
+	unpushed = log --oneline @{push}..
 [advice]
 	addEmptyPathspec = false
 [help]
